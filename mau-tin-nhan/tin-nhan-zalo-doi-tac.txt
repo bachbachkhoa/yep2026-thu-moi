@@ -1,0 +1,12 @@
+Kính gửi {danh_xung_ho_ten},
+
+Thay mặt Ban Tổ chức, tôi xin trân trọng gửi {dai_tu} thư mời tham dự Year End Party 2026 của Minh Anh Group, vào Thứ Bảy, ngày 16/01/2027, tại Trung tâm Hội nghị Quốc gia, Hà Nội.
+
+Thư mời của {dai_tu}: {link}
+
+{Dai_tu} vui lòng bấm "Tham dự" hoặc "Không tham dự" ngay trong thư mời trước ngày {han}.
+Thư mời không yêu cầu đăng nhập, cung cấp mật khẩu hay chuyển khoản.
+Nếu cần hỗ trợ, {dai_tu} có thể gọi {btc_lien_he}.
+
+Trân trọng,
+{nguoi_phu_trach}

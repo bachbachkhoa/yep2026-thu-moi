@@ -1,0 +1,5 @@
+# Danh sách khách là dữ liệu cá nhân: chỉ nằm trên Google Sheet và máy BTC, không đưa lên GitHub.
+data/*
+!data/khach-moi-mau.csv
+out/
+__pycache__/
