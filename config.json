@@ -1,7 +1,7 @@
 {
   "_ghi_chu": "Điền các giá trị trống trước khi chạy build chính thức. Xem README.md.",
-  "base_url": "",
-  "apps_script_url": "",
+  "base_url": "https://bachbachkhoa.github.io/yep2026-thu-moi/",
+  "apps_script_url": "https://script.google.com/macros/s/AKfycbxZ9hJys77JLqZHKZCXuWol0BJuTmB3W7YeisGqiyJzWkfJx7kIMyUUGhOGZpITQXR8Qw/exec",
   "rsvp_deadline": "05/01/2027",
   "btc_contact_name": "",
   "btc_contact_phone": "",
