@@ -1,5 +1,12 @@
 # Danh sách khách là dữ liệu cá nhân: chỉ nằm trên Google Sheet và máy BTC, không đưa lên GitHub.
 data/*
 !data/khach-moi-mau.csv
+!data/khach-moi-demo.csv
+# File Excel khách thật và file khoá của Office/LibreOffice.
+*.xlsx
+*.xls
+.~lock.*#
+~$*
 out/
 __pycache__/
+.venv/

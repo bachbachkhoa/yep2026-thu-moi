@@ -56,7 +56,7 @@ class Guest:
         self.pronoun = g("Đại từ") or (self.title.lower() if self.title else
                                        ("Quý đối tác" if self.type == "doitac" else "bạn"))
         self.display = f"{self.title} {self.name}".strip()
-        self.sub = " – ".join(x for x in (self.position, self.company) if x) if self.type == "doitac" else ""
+        self.sub = ""  # Mẫu đã duyệt chỉ hiển thị danh xưng và họ tên.
 
     def errors(self) -> list[str]:
         e = []
@@ -177,13 +177,16 @@ def main() -> None:
     base = cfg["base_url"]
     asset_abs = (urlparse(base).path if base else "/") + "assets/"
     contact = {"name": cfg.get("btc_contact_name", "").strip(), "phone": cfg.get("btc_contact_phone", "").strip()}
-    link = lambda g: (base + f"m/{g.code}/") if base else f"m/{g.code}/index.html"  # noqa: E731
+    def link(g: Guest) -> str:
+        if g.type == "noibo":
+            return base + "noi-bo/" if base else "noi-bo/index.html"
+        return base + f"m/{g.code}/" if base else f"m/{g.code}/index.html"
     og_image = (base + "assets/og.png") if base else "../../assets/og.png"
 
     # ---- docs/ (GitHub Pages) ----
     safe_clean(DOCS)
     (DOCS / "assets").mkdir(parents=True)
-    for f in ("logo.png", "og.png"):
+    for f in ("logo.png", "og.png", "key-visual.webp", "invitation.css", "invitation.js"):
         src = TEMPLATE / "assets" / f
         if src.exists():
             shutil.copy2(src, DOCS / "assets" / f)
@@ -192,17 +195,36 @@ def main() -> None:
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
 
     tpl = (TEMPLATE / "invite.html").read_text(encoding="utf-8")
+    internal_tpl = (TEMPLATE / "internal.html").read_text(encoding="utf-8")
+    internal_name = "Đại gia đình Minh Anh Group"
+    internal_url = base + "noi-bo/" if base else "noi-bo/index.html"
+    internal_data = {"display": internal_name, "type": "noibo"}
+    internal_page = fill(internal_tpl, {
+        "PAGE_TITLE": "Thư mời YEP 2026 · Minh Anh Group",
+        "OG_TITLE": html.escape(OG_TITLE.format(display=internal_name)),
+        "OG_DESC": html.escape(OG_DESC),
+        "OG_IMAGE": html.escape(og_image),
+        "PAGE_URL": html.escape(internal_url),
+        "ASSET": "../assets/",
+        "DISPLAY_NAME": html.escape(internal_name),
+        "GUEST_JSON": script_json(internal_data),
+    })
+    (DOCS / "noi-bo").mkdir()
+    (DOCS / "noi-bo" / "index.html").write_text(internal_page, encoding="utf-8", newline="\n")
     for g in guests:
         data = {"code": g.code, "display": g.display, "sub": g.sub, "pronoun": g.pronoun, "type": g.type,
                 "api": cfg["apps_script_url"], "deadline": cfg.get("rsvp_deadline", ""), "contact": contact}
-        page = fill(tpl, {
-            "PAGE_TITLE": html.escape(f"Thư mời YEP 2026 · {g.display}"),
-            "OG_TITLE": html.escape(OG_TITLE.format(display=g.display)),
+        is_internal = g.type == "noibo"
+        display = internal_name if is_internal else g.display
+        page = fill(internal_tpl if is_internal else tpl, {
+            "PAGE_TITLE": html.escape(f"Thư mời YEP 2026 · {display}"),
+            "OG_TITLE": html.escape(OG_TITLE.format(display=display)),
             "OG_DESC": html.escape(OG_DESC),
             "OG_IMAGE": html.escape(og_image),
             "PAGE_URL": html.escape(link(g)),
             "ASSET": "../../assets/",
-            "GUEST_JSON": script_json(data),
+            "DISPLAY_NAME": html.escape(display),
+            "GUEST_JSON": script_json(internal_data if is_internal else data),
         })
         p = DOCS / "m" / g.code / "index.html"
         p.parent.mkdir(parents=True)
@@ -220,6 +242,8 @@ def main() -> None:
 
     # ---- out/ (danh sách gửi) ----
     safe_clean(OUT)
+    OUT.mkdir(parents=True)
+    (OUT / "link-noi-bo.txt").write_text(internal_url + "\n", encoding="utf-8")
     write_csv(OUT / "tat-ca-link.csv", ["Mã", "Khách mời", "Loại", "Chức vụ – Công ty", "Người phụ trách", "Link"],
               [[g.code, g.display, g.type_raw, g.sub, g.owner, link(g)] for g in guests])
 
@@ -257,7 +281,8 @@ def main() -> None:
 
     print(f"Đã sinh {len(guests)} thư mời "
           f"({sum(g.type == 'noibo' for g in guests)} nội bộ, {sum(g.type == 'doitac' for g in guests)} đối tác).")
-    print(f"  docs/: {len(guests)} trang + index.html, 404.html")
+    print(f"  docs/: {len(guests)} trang + noi-bo/, index.html, 404.html")
+    print(f"  Nội bộ (link chung, không ghi phản hồi): {internal_url}")
     print(f"  out/email-noi-bo.csv: {len(by_email)} người nhận qua email")
     for owner, gs in sorted(groups.items()):
         print(f"  out/theo-nguoi-phu-trach/{slug(owner)}.csv: {len(gs)} khách ({owner})")
